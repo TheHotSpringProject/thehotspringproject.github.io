@@ -208,7 +208,7 @@
   const GROUP = (WORLD || new URLSearchParams(location.search).has('group')) && !new URLSearchParams(location.search).has('nogroup') && !!L.markerClusterGroup;
   let cluster = null;
   const worldReady = WORLD ? fetch('data/springs-world.json?v=2').then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
-  Promise.all([fetch('data/springs.json?v=9').then(r => r.json()), mediaReady, recReady, worldReady]).then(([j, , , w]) => init(j, w)).catch(err => {
+  Promise.all([fetch('data/springs.json?v=10').then(r => r.json()), mediaReady, recReady, worldReady]).then(([j, , , w]) => init(j, w)).catch(err => {
     alertMsg('Could not load spring data (' + err + ').');
   });
 
@@ -226,7 +226,7 @@
     return L.divIcon({className:'soakic', html:soakSvg(d.rec[0], colorOf(d), stroke, sw), iconSize:[px, px], iconAnchor:[px / 2, px / 2]});
   }
   function init(json, world) {
-    S = json.springs.map((r, i) => ({i, name:r[0] || 'Unnamed spring', unnamed:!r[0], st:r[1], lat:r[2], lon:r[3], f:r[4], c:r[5], cls:r[6], quad:(r[7] || '').replace(/^\(|\)$/g, ''), land:r[8] || null, ss:r[9] || null, moved:r[10] || null, added:r[11] === 'S' || r[11] === 'C' || r[11] === 'H', ca:r[11] === 'C', caSrc:r[11] === 'C' ? r[12] : null, hist:r[11] === 'H' ? r[12] : null}));
+    S = json.springs.map((r, i) => ({i, name:r[0] || 'Unnamed spring', unnamed:!r[0], st:r[1], lat:r[2], lon:r[3], f:r[4], c:r[5], cls:r[6], quad:(r[7] || '').replace(/^\(|\)$/g, ''), land:r[8] || null, ss:r[9] || null, moved:r[10] || null, added:r[11] === 'S' || r[11] === 'C' || r[11] === 'H', ca:r[11] === 'C', caSrc:r[11] === 'C' ? r[12] : null, hist:r[11] === 'H' ? r[12] : null, was:r[13] || null}));
     SS_SRC = json.ss_sources || [];
     if (world) {
       Object.assign(NAMES, world.countries);
@@ -388,7 +388,7 @@
       const ok = lf === 'open' ? c === 'P' : lf === 'limited' ? c === 'R' || c === 'U' : lf === 'public' ? 'PRU'.includes(c) && c !== '' : c === '' || c === 'V' || c === 'N';
       if (!ok) return false;
     }
-    return (!st || d.st === st) && (!term || d.name.toLowerCase().includes(term) || (d.alt && d.alt.toLowerCase().includes(term))) && (m <= 40 || (estF(d) == null ? m <= 80 : estF(d) >= m));   // springs with no temperature at all stay visible up to the 80°F default
+    return (!st || d.st === st) && (!term || d.name.toLowerCase().includes(term) || (d.alt && d.alt.toLowerCase().includes(term)) || (d.was && d.was.toLowerCase().includes(term))) && (m <= 40 || (estF(d) == null ? m <= 80 : estF(d) >= m));   // springs with no temperature at all stay visible up to the 80°F default
   }
   function update() {
     // A name search looks through every spring, not just the ones in view, so a match anywhere can be found.
@@ -601,6 +601,7 @@
       '<div class="mybtns"><button class="mybtn sav' + (saved.has(d.i) ? ' on' : '') + '">' + (saved.has(d.i) ? '★ Saved' : '☆ Save') + '</button><button class="mybtn vis' + (visited.has(d.i) ? ' on' : '') + '">' + (visited.has(d.i) ? '✓ Visited' : 'Mark visited') + '</button></div><table>' +
       (d.world ? '<tr><td>Country</td><td>' + esc(NAMES[d.st] || d.st) + '</td></tr>' + (d.region ? '<tr><td>Region</td><td>' + esc(d.region) + '</td></tr>' : '') + (d.alt ? '<tr><td>Local name</td><td>' + esc(d.alt) + '</td></tr>' : '')
         : '<tr><td>' + (d.ca ? 'Province or territory' : 'State') + '</td><td>' + NAMES[d.st] + '</td></tr>') +
+      (d.was ? '<tr><td>Also listed as</td><td>' + esc(d.was) + '</td></tr>' : '') +
       (d.hist ? '<tr><td>History</td><td>' + esc(d.hist.note) + '</td></tr>' : '') +
       '<tr><td>Temperature</td><td>' + tempLong(d) + (d.hist ? ' <span class="srcnote">(' + esc(d.hist.temp) + ')</span>' : d.world ? (d.f != null ? ' <span class="srcnote">(' + (d.wsrc.includes('O') ? 'OpenStreetMap' : 'Wikidata') + ')</span>' : '') : d.ca ? (d.ss ? ' <span class="srcnote">(' + esc((SS_SRC[d.ss[3]] || '').split(',')[0]) + ')</span>' : '') : d.ss && (d.added || d.noaaNoTemp) ? ' <span class="srcnote">(' + (d.ss[2] ? 'measured ' + d.ss[2] : 'date not recorded') + ')</span>' : d.f != null && !d.added ? ' <span class="srcnote">(NOAA 1980)</span>' : '') + '</td></tr>' +
       (d.ss && !d.added && !d.noaaNoTemp ? '<tr><td>' + (d.ss[2] && d.ss[2] > 1980 ? 'Newer reading' : 'Other reading') + '</td><td>' + (unit === 'F' ? d.ss[0] + '°F' : d.ss[1] + '°C') + (d.ss[2] ? ', measured ' + d.ss[2] : ', date not recorded') + '</td></tr>' : '') +
@@ -634,7 +635,7 @@
     nav.querySelector('.next').onclick = () => stepNear(d, 1);
     nav.querySelector('.prev').disabled = !nearSeq || nearSeq.pos === 0;
     // Reference rows (other readings, land, survey location, USGS quad, sources) go in a collapsed section at the bottom.
-    const MORE = /^(State|Province or territory|Country|Region|Local name|Latitude, longitude|Newer reading|Other reading|Land|Location|USGS quadrangle|Listed in)$/;
+    const MORE = /^(State|Province or territory|Country|Region|Local name|Also listed as|Latitude, longitude|Newer reading|Other reading|Land|Location|USGS quadrangle|Listed in)$/;
     const mainT = body.querySelector('table');
     const rowOf = label => [...mainT.rows].find(tr => tr.cells[0].textContent.trim().startsWith(label));
     // Temperature in the chosen unit only, followed by the class; the separate Class row goes

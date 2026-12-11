@@ -36,6 +36,13 @@ for d in ca:   # origin 'C' = Canada; 13th field lists the Canadian sources that
 for h in json.load(open('data/historic.json')):
     rows.append([h['name'], h['st'], h['lat'], h['lon'], h['f'], h['c'], cls(h['f']), '', None, None, None, 'H',
                  {'note': h['note'], 'temp': h['temp'], 'loc': h['loc'], 'sources': h['sources']}])
+# springs renamed by hand to the name in use today (data/renames.json); the listed name is kept as the 14th field
+REN = json.load(open('data/renames.json'))['r']
+for r in rows:
+    k = f'{r[2]},{r[3]}'
+    if k in REN and r[0] != REN[k]:
+        while len(r) < 13: r.append(None)
+        r[:] = r[:13] + [r[0]]; r[0] = REN[k]
 out = dict(noaa)
 out['fields'] = ['name', 'state', 'lat', 'lon', 'temp_f', 'temp_c', 'class', 'usgs_quad', 'land', 'ss', 'moved', 'origin', 'ca_sources']
 out['ss_source'] = ('State geological survey thermal-spring records from the National Geothermal Data System, republished as AASG-GDS '
