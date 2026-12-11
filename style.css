@@ -399,3 +399,24 @@ aside{width:340px;flex:none;background:#fff;border-left:1px solid var(--line);di
 #detail .galdots{display:flex;justify-content:center;gap:6px;margin:4px 0 6px}
 #detail .galdots span{width:7px;height:7px;border-radius:50%;background:#c9ccd0}
 #detail .galdots span.on{background:var(--navy)}
+
+/* Filter and Results buttons on the right of the map */
+.sidebtns{position:absolute;top:56px;right:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.isoff .sidebtns{margin-top:var(--offh,60px)}
+.sbtn{position:relative;width:48px;height:46px;padding:4px 0 3px;border:1px solid #9aa3ad;border-radius:6px;background:rgba(255,255,255,.97);color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 1px 3px rgba(0,0,0,.15);font:inherit}
+.sbtn:hover{background:#eef2f6}
+.sbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sbl{font-size:9.5px;font-weight:600;line-height:1}
+.sbadge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d9822b;color:#fff;font-size:10.5px;font-weight:700;line-height:17px;text-align:center;border:1.5px solid #fff;box-sizing:border-box}
+.sbadge[hidden]{display:none}
+.bm.open{z-index:1003}
+.app.fc .panel-h.fh,.app.rc .panel-h.rh{display:none}
+.app.empty aside{border:0!important;box-shadow:none!important;background:none}
+@media (min-width:761px){
+  aside{left:auto;right:68px}
+  .app.empty aside{pointer-events:none}
+}
+@media (max-width:760px){
+  .app.empty aside{flex:none;height:0;min-height:0}
+  .app.empty #mapwrap{flex:1;height:auto}
+}

@@ -13,9 +13,8 @@
     {el: '#bmbtn', t: 'Dark, light or satellite', b: 'Switch the map style. The dark map shows roads and place names.'},
     {el: '.leaflet-control .locate', t: 'Find springs near you', b: 'Show your location on the map and how far each spring is from you.'},
     {el: '.leaflet-control .offdl', t: 'Save areas for offline', b: 'Heading somewhere without signal? Save a trip area and its springs, maps and details work offline.'},
-    {el: '#fold', t: 'Filter the springs', b: 'Show only known soaking spots, springs with photos, a minimum temperature, a state or province, land manager and more.'},
-    {el: '#rfold', t: 'Results', b: 'A list of the springs in view. Sort it, open the full table, and save or tick off the springs you have visited.'},
-    {el: '#units', t: '°F or °C', b: 'Choose your temperature units.'},
+    {el: '#filtbtn', t: 'Filter the springs', b: 'Show only known soaking spots, springs with photos, a minimum temperature, a state or province, land manager and more. You can also switch between °F and °C here.'},
+    {el: '#listbtn', t: 'Results', b: 'A list of the springs in view. Sort it, open the full table, and save or tick off the springs you have visited.'},
     {el: '#aboutbtn', t: 'About and more', b: 'Where the data comes from, how to add your own photos, and this tour again. Enjoy your soak, and please leave springs better than you found them.'}
   ];
   let i = 0, steps = [], ov, hole, card, prevFocus;

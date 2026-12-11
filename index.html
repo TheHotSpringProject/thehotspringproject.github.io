@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#f2f0e4">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
 <header>
@@ -26,7 +26,7 @@
   <div class="htxt"><h1>The Hot Spring Project</h1><div class="sub">US springs · data: NOAA Thermal Springs List (1980), state geological surveys and USGS</div></div>
   <button class="installbtn" id="installbtn" hidden title="Install as an app">Install app</button>
 </header>
-<div class="app rc" id="app">
+<div class="app rc fc empty" id="app">
   <div id="mapwrap">
     <div id="map" aria-label="Map of US thermal springs"></div>
     <div class="offline" id="offline" hidden role="status" aria-live="polite"><svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M8.5 8.6A5 5 0 0 0 6 18h11m3.3-1.9A4 4 0 0 0 17 9.1a6 6 0 0 0-6.6-4"/></svg><div class="ot"><b id="offttl">You're offline</b><span id="offmsg"></span></div><button type="button" class="ob" id="offgo">Saved areas</button><button type="button" class="ox" id="offx" title="Hide" aria-label="Hide offline notice">✕</button></div>
@@ -42,6 +42,10 @@
         <div id="offareas"></div>
       </div>
     </div>
+    <div class="sidebtns">
+      <button type="button" class="sbtn" id="filtbtn" aria-expanded="false" aria-controls="controls" title="Filter the springs"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg><span class="sbl">Filter</span><span class="sbadge" id="fbadge" hidden></span></button>
+      <button type="button" class="sbtn" id="listbtn" aria-expanded="false" aria-controls="list" title="List of springs in view"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></g></svg><span class="sbl">Results</span></button>
+    </div>
     <div class="legend" id="legend">
       <button class="lh" id="legbtn" aria-expanded="true" title="Show or hide the legend"><span class="chev">▸</span>Temperature<span class="mini mramp"></span></button>
       <div class="lb" id="legbody">
@@ -54,7 +58,7 @@
     </div>
   </div>
   <aside>
-    <div class="panel-h"><button class="fold" id="fold" aria-expanded="false" aria-controls="controls"><span class="chev">▸</span> Filter Results <span class="active" id="active"></span></button><span class="units" id="units"><button data-u="F" class="on">°F</button><button data-u="C">°C</button></span></div>
+    <div class="panel-h fh"><button class="fold" id="fold" aria-expanded="false" aria-controls="controls"><span class="chev">▸</span> Filter Results <span class="active" id="active"></span></button><span class="units" id="units"><button data-u="F" class="on">°F</button><button data-u="C">°C</button></span></div>
     <form class="controls" id="controls" hidden autocomplete="off" onsubmit="return false">
       <input type="search" id="q" placeholder="Search by name (e.g. Burgdorf, Chena)…" autocomplete="off">
       <div class="row">
@@ -94,7 +98,7 @@
       <div class="range">Min temp <input type="range" id="minT" min="40" max="212" step="1" value="80" autocomplete="off" title="Springs cooler than this are hidden. Slide all the way left to show every spring."><span id="minTv"></span></div>
     </form>
     <div id="detail"></div>
-    <div class="panel-h"><button class="fold" id="rfold" aria-expanded="false" aria-controls="list"><span class="chev">▸</span> Results</button><span><span id="count"></span><button class="maxbtn" id="maxbtn" title="Expand the results table">⤢ Expand</button></span></div>
+    <div class="panel-h rh"><button class="fold" id="rfold" aria-expanded="false" aria-controls="list"><span class="chev">▸</span> Results</button><span><span id="count"></span><button class="maxbtn" id="maxbtn" title="Expand the results table">⤢ Expand</button></span></div>
     <div class="thead"><span></span><span>Name</span><span>State/prov.</span><span>°F</span><span>°C</span><span>Class</span><span>Land</span><span>USGS quadrangle</span><span class="dcol">Distance</span><span></span><span></span></div>
     <div id="list"></div>
   </aside>
@@ -136,7 +140,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/markercluster/leaflet.markercluster.js"></script>
 <script src="config.js?v=14"></script>
-<script src="app.js?v=103"></script>
-<script src="guide.js?v=1"></script>
+<script src="app.js?v=104"></script>
+<script src="guide.js?v=2"></script>
 </body>
 </html>

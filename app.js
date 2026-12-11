@@ -911,9 +911,25 @@
   function activeBadge() {
     let n = 0; if (soakSel.value) n++; if (srcSel.value) n++; if (landSel.value) n++; if (mineSel.value) n++; if (q.value.trim()) n++; if (stSel.value) n++; if (minF() > 40) n++; if (sortSel.value !== 'name') n++; if (!$('inView').checked) n++; if ($('photoOnly').checked) n++;
     const a = $('active'); a.textContent = n + (n === 1 ? ' filter' : ' filters'); a.style.display = n ? 'inline' : 'none';
+    const fb = $('fbadge'); fb.textContent = n; fb.hidden = !n;
   }
   const fold = $('fold'), ctr = $('controls');
-  fold.onclick = () => { const open = ctr.hidden; ctr.hidden = !open; fold.setAttribute('aria-expanded', open); if (open) q.focus({preventScroll:true}); };
+  // Filter and Results open from the buttons on the right of the map; their header bars only show while open
+  function syncPanel() {
+    const a = $('app'), d = $('detail');
+    a.classList.toggle('fc', ctr.hidden);
+    a.classList.toggle('empty', ctr.hidden && a.classList.contains('rc') && (!d || d.style.display !== 'block'));
+    $('filtbtn').setAttribute('aria-expanded', !ctr.hidden); $('filtbtn').classList.toggle('on', !ctr.hidden);
+    $('listbtn').setAttribute('aria-expanded', !a.classList.contains('rc')); $('listbtn').classList.toggle('on', !a.classList.contains('rc'));
+  }
+  function setFilter(open) {
+    ctr.hidden = !open; fold.setAttribute('aria-expanded', open); syncPanel();
+    if (open && window.innerWidth > 760) q.focus({preventScroll:true});
+    setTimeout(() => map.invalidateSize(), 0);
+  }
+  fold.onclick = () => setFilter(ctr.hidden);
+  $('filtbtn').onclick = () => setFilter(ctr.hidden);
+  new MutationObserver(syncPanel).observe($('detail'), {attributes:true, attributeFilter:['style']});
   q.addEventListener('input', update);
   // Enter in the search box goes to the best match: an exact name first, then a name that starts with the text, then the top of the list
   q.addEventListener('keydown', e => {
@@ -958,9 +974,10 @@
   function setResults(open) {
     app.classList.toggle('rc', !open); rfold.setAttribute('aria-expanded', open);
     if (!open && app.classList.contains('max')) toggleMax(false);
-    setTimeout(() => map.invalidateSize(), 0);
+    syncPanel(); setTimeout(() => map.invalidateSize(), 0);
   }
   rfold.onclick = () => setResults(app.classList.contains('rc'));
+  $('listbtn').onclick = () => setResults(app.classList.contains('rc'));
   new ResizeObserver(() => { if ($('mapwrap').offsetWidth) map.invalidateSize(); }).observe($('mapwrap'));
   // ---------- Named springs layer (USGS place names; loaded only when switched on) ----------
   // ~35,000 springs, mostly cool and without readings. Drawn only from zoom 8 and up, at most 4,000 at a time.
