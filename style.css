@@ -420,3 +420,8 @@ aside{width:340px;flex:none;background:#fff;border-left:1px solid var(--line);di
   .app.empty aside{flex:none;height:0;min-height:0}
   .app.empty #mapwrap{flex:1;height:auto}
 }
+
+/* Access estimate on the spring card */
+#detail .acc{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:600}
+#detail .acc.pub{background:#e3f0da;color:#2f5a1e}#detail .acc.res{background:#fdf0d5;color:#7a5410}#detail .acc.no{background:#eee;color:#555}
+#detail .accnote{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}

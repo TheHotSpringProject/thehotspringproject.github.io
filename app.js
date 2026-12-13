@@ -215,6 +215,31 @@
   let SS_SRC = [], REC = {};
   const REC_LABEL = {D:'Known soaking spot · commercial', W:'Known soaking spot · wild', P:'Possibly used for soaking', N:'Soaking unlikely or not allowed', U:'No soaking evidence found'};
   const recKey = d => d.lat.toFixed(3) + ',' + d.lon.toFixed(3);
+  // ---------- Access estimate (OpenStreetMap roads/trails/access tags, Forest Service records, land ownership) ----------
+  let ACC = {a:{}, n:{}};
+  const accOf = d => (!d.world && ACC.a[d.i]) || null;
+  function accPerm(d) {   // [text, css class] - who lets you in
+    if (d.world) return null;
+    const a = accOf(d), f = a ? a[2] : '', c = d.land ? d.land[0] : '', rc = d.rec && d.rec[0];
+    if (c === 'M') return ['Military land, closed', 'no'];
+    if (rc === 'D') return ['Commercial, pay to soak', 'pub'];
+    if (f.includes('x')) return ['Marked private or no access', 'no'];
+    if (c === 'T') return ['Tribal land, ask the tribe', 'res'];
+    if (c === 'R' || c === 'U') return ['Public land, access may be limited', 'res'];
+    if (c === 'P') return ['Public land', 'pub'];
+    if (d.ca) return ['Land owner not mapped', 'res'];
+    return ['Private or unmapped land, ask permission', 'res'];
+  }
+  function accReach(d, long) {   // how far from a road
+    const a = accOf(d); if (!a) return null;
+    const far = a[1] == null ? '' : fmtDist(a[1] / 1000), f = a[2];
+    const road = f.includes('p') ? 'private or gated road' : f.includes('4') ? 'rough 4WD road' : f.includes('u') ? 'dirt road' : 'road';
+    if (a[0] === 'R') return long ? 'Next to a ' + road + ' (' + far + ')' : f.includes('p') ? 'Private or gated road' : 'Roadside';
+    if (a[0] === 'W') return long ? 'Short walk: ' + far + ' from the nearest ' + road : 'Short walk, ' + far;
+    if (a[0] === 'H') return long ? 'Hike: ' + far + ' from the nearest ' + road : 'Hike, ' + far + ' from a road';
+    return long ? 'Backcountry: no road within ' + fmtDist(5) : 'Backcountry, no road nearby';
+  }
+  fetch('data/access.json?v=1').then(r => r.ok ? r.json() : null).then(j => { if (j && j.a) { ACC = j; if (S.length && $('acc').value) update(); const det = $('detail'); if (det.style.display === 'block' && !det.classList.contains('full') && S[+det.dataset.i]) showDetail(S[+det.dataset.i]); } }).catch(() => {});
   // Known soaking spots get a symbol: a house for commercial, the hot-spring sign for wild.
   const GLYPH = {
     D:'<path d="M12 5.2 5.6 10.6h1.9v7.2h3.6v-4.4h1.8v4.4h3.6v-7.2h1.9z" fill="#fff"/>',
@@ -375,7 +400,13 @@
   const minF = () => +minT.value;
   function passes(d) {
     const term = q.value.trim().toLowerCase(), st = stSel.value, m = minF(), lf = landSel.value, mf = mineSel.value;
-    const kf = soakSel.value;
+    const kf = soakSel.value, af = $('acc').value;
+    if (af) {
+      const p = accPerm(d), a = accOf(d);
+      if (!p || p[1] !== 'pub') return false;
+      if (af === 'easy' && !(a && (a[0] === 'R' || a[0] === 'W') && !a[2].includes('p'))) return false;
+      if (af === 'drive' && !(a && a[0] === 'R' && !a[2].includes('p'))) return false;
+    }
     if ($('photoOnly').checked && !(MEDIA[d.i] && MEDIA[d.i][1])) return false;   // only springs with a Wikimedia photo
     if (kf && !(kf === 'DW' ? (d.rec && (d.rec[0] === 'D' || d.rec[0] === 'W')) : d.rec && d.rec[0] === kf)) return false;
     const sf = srcSel.value;
@@ -610,6 +641,10 @@
       (d.world ? '' : '<tr><td>Land</td><td>' + (d.ca ? '<span class="landtag no" style="margin-left:0">Not mapped in Canada</span>' : d.land ? esc(d.land[2]) + (MGR[d.land[1]] && !d.land[2].includes(MGR[d.land[1]]) ? ' <span style="color:var(--muted)">(' + MGR[d.land[1]] + ')</span>' : '') + '<br><span class="landtag ' + LANDCAT[d.land[0]][1] + '" style="margin-left:0">' + LANDCAT[d.land[0]][0] + '</span>' : '<span class="landtag no" style="margin-left:0">Private or unmapped</span>') + '</td></tr>') +
       (d.moved ? '<tr><td>Location</td><td>From state survey records; NOAA\'s 1980 point is ' + fmtDist(kmBetween(d.lat, d.lon, d.moved[0], d.moved[1])) + ' away</td></tr>' : '') +
       (d.quad ? '<tr><td>USGS quadrangle</td><td>' + esc(d.quad) + '</td></tr>' : '') +
+      (accPerm(d) ? '<tr><td>Access</td><td><span class="acc ' + accPerm(d)[1] + '">' + (accReach(d) ? accReach(d) + ' · ' : '') + accPerm(d)[0] + '</span>' +
+        (ACC.n[d.i] ? '<div class="accnote">' + esc(ACC.n[d.i][0]) + (ACC.n[d.i][1].length ? ' ' + ACC.n[d.i][1].map(s => s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0])).join(', ') : '') + '</div>' : '') + '</td></tr>' +
+        (accOf(d) ? '<tr><td>Access details</td><td>' + accReach(d, true) + (accOf(d)[2].includes('t') ? '. A mapped trail passes within ' + fmtDist(0.3) : '') +
+          '.<div class="srccite">Estimate from OpenStreetMap roads, trails and access tags (© OpenStreetMap contributors, ODbL)' + (d.ca ? '' : ' and land ownership from USGS PAD-US') + '. Distances are straight lines, not walking routes. Check current conditions and closures before you go.</div></td></tr>' : '') : '') +
       (d.rec ? '<tr><td>Soaking <span class="srcnote">(estimate)</span></td><td><span class="soak soak-' + d.rec[0] + '">' + REC_LABEL[d.rec[0]] + '</span>' + (d.rec[1] ? '<div class="srccite">' + esc(d.rec[1]) + '</div>' : '') + '</td></tr>' : '') +
       (d.ca ? '<tr><td>Listed in</td><td>Canadian sources<div class="srccite">' + (d.caSrc || []).map(k => esc(SS_SRC[k] || '')).join('<br>') + '</div></td></tr>' : '') +
       (d.world ? '<tr><td>Listed in</td><td>' + [d.osm ? '<a href="https://www.openstreetmap.org/' + ({n:'node', w:'way', r:'relation'})[d.osm[0]] + '/' + d.osm.slice(1) + '" target="_blank" rel="noopener">OpenStreetMap</a>' : '', d.qid ? '<a href="https://www.wikidata.org/wiki/' + esc(d.qid) + '" target="_blank" rel="noopener">Wikidata</a>' : ''].filter(Boolean).join(' · ') +
@@ -635,7 +670,7 @@
     nav.querySelector('.next').onclick = () => stepNear(d, 1);
     nav.querySelector('.prev').disabled = !nearSeq || nearSeq.pos === 0;
     // Reference rows (other readings, land, survey location, USGS quad, sources) go in a collapsed section at the bottom.
-    const MORE = /^(State|Province or territory|Country|Region|Local name|Also listed as|Latitude, longitude|Newer reading|Other reading|Land|Location|USGS quadrangle|Listed in)$/;
+    const MORE = /^(State|Province or territory|Country|Region|Local name|Also listed as|Access details|Latitude, longitude|Newer reading|Other reading|Land|Location|USGS quadrangle|Listed in)$/;
     const mainT = body.querySelector('table');
     const rowOf = label => [...mainT.rows].find(tr => tr.cells[0].textContent.trim().startsWith(label));
     // Temperature in the chosen unit only, followed by the class; the separate Class row goes
@@ -651,11 +686,13 @@
     const sRow = rowOf('Soaking');
     if (sRow) mainT.tBodies[0].prepend(sRow);
     if (tRow) (sRow ? sRow.after(tRow) : mainT.tBodies[0].prepend(tRow));
+    const aRow = rowOf('Access');
+    if (aRow && aRow.cells[0].textContent.trim() === 'Access') (tRow || sRow) ? (tRow || sRow).after(aRow) : mainT.tBodies[0].prepend(aRow);
     const gp = body.querySelector('#gphoto'), ab = body.querySelector('#sabout');
     if (ab) mainT.before(ab);
     if (gp) (ab || mainT).before(gp);
     // Soaking estimate and temperature read on their own, without row labels
-    [sRow, tRow].forEach(tr => { if (tr && tr.cells.length > 1) { tr.cells[0].remove(); tr.cells[0].colSpan = 2; tr.classList.add('nolab'); } });
+    [sRow, tRow, aRow && aRow.cells[0].textContent.trim() === 'Access' ? aRow : null].forEach(tr => { if (tr && tr.cells.length > 1) { tr.cells[0].remove(); tr.cells[0].colSpan = 2; tr.classList.add('nolab'); } });
     // Icon buttons under the text: save, visited, Google Maps, add a photo
     body.querySelector('.mybtns')?.remove(); body.querySelector('.gbtn')?.remove();
     const addInfo = body.querySelector('.addph'); if (addInfo) addInfo.remove();
@@ -910,7 +947,7 @@
   }
   $('units').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setUnit(b.dataset.u); });
   function activeBadge() {
-    let n = 0; if (soakSel.value) n++; if (srcSel.value) n++; if (landSel.value) n++; if (mineSel.value) n++; if (q.value.trim()) n++; if (stSel.value) n++; if (minF() > 40) n++; if (sortSel.value !== 'name') n++; if (!$('inView').checked) n++; if ($('photoOnly').checked) n++;
+    let n = 0; if (soakSel.value) n++; if ($('acc').value) n++; if (srcSel.value) n++; if (landSel.value) n++; if (mineSel.value) n++; if (q.value.trim()) n++; if (stSel.value) n++; if (minF() > 40) n++; if (sortSel.value !== 'name') n++; if (!$('inView').checked) n++; if ($('photoOnly').checked) n++;
     const a = $('active'); a.textContent = n + (n === 1 ? ' filter' : ' filters'); a.style.display = n ? 'inline' : 'none';
     const fb = $('fbadge'); fb.textContent = n; fb.hidden = !n;
   }
@@ -945,6 +982,7 @@
   mineSel.addEventListener('change', update);
   srcSel.addEventListener('change', update);
   soakSel.addEventListener('change', update);
+  $('acc').addEventListener('change', update);
   $('inView').addEventListener('change', update);
   $('photoOnly').addEventListener('change', update);
   sortSel.addEventListener('change', () => { if (sortSel.value === 'near' && !me) locate(false); update(); });
