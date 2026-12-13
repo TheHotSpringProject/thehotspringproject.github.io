@@ -64,6 +64,16 @@ create policy "admins clear reports" on public.reports for delete to authenticat
 drop policy if exists "admins see admins" on public.admins;
 create policy "admins see admins" on public.admins for select to authenticated using (user_id = auth.uid());
 
+-- Newer Supabase projects don't give the API roles access to new tables automatically; row level security above still decides which rows.
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.posts to anon, authenticated;
+grant update, delete on public.posts to authenticated;
+grant insert on public.reports to anon, authenticated;
+grant select, delete on public.reports to authenticated;
+grant select on public.admins to authenticated;
+grant usage on all sequences in schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- Photo storage: 'pending' is private (only admins can look), 'photos' is public (approved photos only). 6 MB, images only.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('pending', 'pending', false, 6291456, array['image/jpeg', 'image/png', 'image/webp']),
@@ -85,4 +95,4 @@ create policy "admins delete photos" on storage.objects for delete to authentica
 
 -- Make yourself the moderator: first add your user in Authentication → Users → Add user (email + password),
 -- then put that email below and run just this line.
--- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
+-- insert into public.admins (user_id) select id from auth.users where email = 'thehotspringproject@gmail.com' on conflict do nothing;
