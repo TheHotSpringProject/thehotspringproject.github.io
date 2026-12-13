@@ -60,7 +60,11 @@
     const r = await fetch(U + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: K, 'Content-Type': 'application/json'},
       body: JSON.stringify({email: f.email.value, password: f.password.value})});
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.access_token) { msg('Sign-in failed. Check the email and password.'); return; }
+    if (!r.ok || !j.access_token) {
+      const why = j.error_description || j.msg || j.message || j.error || ('HTTP ' + r.status);
+      msg('Sign-in failed: ' + why + (/confirm/i.test(why) ? '. In Supabase, open Authentication → Users, and confirm this user (or delete it and add it again with "Auto Confirm User" ticked).' : /invalid/i.test(why) ? '. Check the email and password, or reset the password in Supabase → Authentication → Users.' : ''));
+      return;
+    }
     tok = j.access_token; sessionStorage.setItem('wt-mod-token', tok); f.password.value = ''; start();
   };
   const signed = async p => { try { const j = await api('/storage/v1/object/sign/pending/' + enc(p), {method: 'POST', headers: H({'Content-Type': 'application/json'}), body: JSON.stringify({expiresIn: 3600})}); return U + '/storage/v1' + j.signedURL; } catch (e) { return ''; } };
@@ -99,6 +103,10 @@
     ['pending', 'reports', 'approved'].forEach(id => { if (!$(id).querySelector('.card')) $(id).innerHTML = '<p class="empty">Nothing here.</p>'; });
   }
   async function start() {
+    try {   // make sure this account is a moderator
+      const who = await api('/rest/v1/admins?select=user_id');
+      if (!who.length) { signOut(); msg('Signed in, but this account is not a moderator yet. Run the last line of the setup script (insert into public.admins …) with this email.'); return; }
+    } catch (e) { msg(e.message); return; }
     $('login').hidden = true; $('out').hidden = false; $('app').hidden = false; msg('Loading…');
     try {
       const sel = 'select=id,created_at,spring_key,spring_name,spring_i,name,body,photo,poster,status';
