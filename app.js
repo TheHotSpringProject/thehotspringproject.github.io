@@ -69,6 +69,7 @@
   const I_STAR = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const I_CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const I_MAP = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.2l5.3-2 6.4 2.2 5.3-2v13.6l-5.3 2-6.4-2.2-5.3 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 4.2v13.6M15.2 6.4V20" stroke="currentColor" stroke-width="1.8"/></svg>';
+  const I_COMMENT = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></svg>';
   const I_CAMPLUS = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h3l1.8-2.7h5.4l1.8 2.7h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3.5 8.5v10a1 1 0 0 0 1 1h12.5a1 1 0 0 0 1-1v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10.6" cy="13.6" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.5 3.5v7M16 7h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const I_SEARCH = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const I_NEARME = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3 3 7.5z" fill="currentColor"/></svg>';
@@ -497,6 +498,7 @@
       '<button class="pb more">More ›</button></div></div>';
   }
   function toggleMine(d, which) {
+    window.wtTrack && window.wtTrack('do/' + (which === 'sav' ? 'save' : 'visited'), which === 'sav' ? 'Saved a spring' : 'Marked visited');
     const set = which === 'sav' ? saved : visited;
     set.has(d.i) ? set.delete(d.i) : set.add(d.i); saveSet(which === 'sav' ? 'wt-saved' : 'wt-visited', set);
     document.querySelectorAll('.pb.' + which + ', .mybtn.' + which).forEach(b => {
@@ -527,6 +529,7 @@
     requestAnimationFrame(() => { det.scrollTop = b.scroll; });
   }
   function openDiscover() {
+    window.wtTrack && window.wtTrack('do/discover', 'Opened Discover');
     discBack = null; $('detail').dataset.i = '';
     const det = $('detail'); det.style.display = 'block'; det.classList.add('full');   // Discover uses the whole screen
     det.innerHTML = '<div class="dhead"><h2>Discover springs</h2><button class="x" title="Close">✕</button></div>' +
@@ -705,6 +708,7 @@
       (addInfo ? '<button type="button" class="ib iph" aria-expanded="false" title="Add your photo" aria-label="Add your photo">' + I_CAMPLUS + '<span class="ibl">Add photo</span></button>' : '');
     mainT.after(bar);
     bar.querySelector('.isav').onclick = () => toggleMine(d, 'sav');
+    bar.querySelector('.imap').addEventListener('click', () => window.wtTrack && window.wtTrack('do/directions', 'Directions'));
     bar.querySelector('.ivis').onclick = () => toggleMine(d, 'vis');
     if (addInfo) {
       const box = document.createElement('div'); box.className = 'addph'; box.hidden = true;
@@ -713,6 +717,16 @@
       const b = bar.querySelector('.iph');
       b.onclick = () => { box.hidden = !box.hidden; b.setAttribute('aria-expanded', !box.hidden); b.classList.toggle('on', !box.hidden); };
     }
+    // Comments and photos from visitors (community.js); "Add photo" then opens the post form, which links on to Commons
+    const comm = window.wtCommunity && window.wtCommunity.mount(bar, d, body.querySelector('div.addph'));
+    if (comm) {
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ib icom'; cb.title = 'Add a comment'; cb.setAttribute('aria-label', 'Add a comment');
+      cb.innerHTML = I_COMMENT + '<span class="ibl">Comment</span>';
+      const ph = bar.querySelector('.iph'); ph ? bar.insertBefore(cb, ph) : bar.appendChild(cb);
+      cb.onclick = () => comm.open(false);
+      if (ph) ph.onclick = () => comm.open(true);
+    }
+    window.wtTrack && window.wtTrack('spring/' + (d.name || 'unnamed').replace(/\s+/g, '-') + (d.st ? '-' + d.st : ''), title(d.name) + (d.st ? ', ' + d.st : ''));
     const rows = [...mainT.rows].filter(tr => MORE.test(tr.cells[0].textContent.trim()));
     if (rows.length) {
       const dd = document.createElement('details'); dd.className = 'moreinfo';
@@ -983,6 +997,11 @@
   srcSel.addEventListener('change', update);
   soakSel.addEventListener('change', update);
   $('acc').addEventListener('change', update);
+  { const so = $('statsOn'); if (so) { so.checked = !!(window.wtStatsOn && window.wtStatsOn()) || !(window.WT_CONFIG || {}).goatcounter; so.closest('p').hidden = so.closest('p').previousElementSibling.hidden = !(window.WT_CONFIG || {}).goatcounter; so.onchange = () => window.wtStatsOptOut && window.wtStatsOptOut(!so.checked); } }
+  if (!window.wtCommunity && $('aboutComm')) { $('aboutComm').previousElementSibling.hidden = true; $('aboutComm').hidden = true; }
+  // usage counts: which filters people use (values only, nothing personal)
+  ['state', 'sort', 'land', 'soak', 'acc', 'src', 'mine', 'photoOnly'].forEach(id => $(id) && $(id).addEventListener('change', e =>
+    window.wtTrack && window.wtTrack('filter/' + id + '=' + (e.target.type === 'checkbox' ? e.target.checked : e.target.value || 'any'), 'Filter: ' + id)));
   $('inView').addEventListener('change', update);
   $('photoOnly').addEventListener('change', update);
   sortSel.addEventListener('change', () => { if (sortSel.value === 'near' && !me) locate(false); update(); });

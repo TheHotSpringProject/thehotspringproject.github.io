@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moderate posts — The Hot Spring Project</title>
+<style>
+  body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d2430;background:#f2f0e4}
+  main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+  h1{font-size:21px;color:#3a597c;margin:0 0 8px} h2{font-size:17px;color:#3a597c;margin:22px 0 8px}
+  .card{background:#fff;border:1px solid #d6d2c4;border-radius:10px;padding:12px;margin:0 0 12px}
+  .meta{color:#5d6675;font-size:13px} .body{white-space:pre-wrap;margin:6px 0}
+  img{max-width:100%;max-height:420px;border-radius:6px;display:block;margin:6px 0}
+  button{font:inherit;padding:7px 13px;border-radius:7px;border:1px solid #9aa3ad;background:#fff;cursor:pointer;margin:4px 6px 0 0}
+  .ok{background:#2f6b2a;border-color:#2f6b2a;color:#fff} .no{background:#a33a2a;border-color:#a33a2a;color:#fff}
+  input{font:inherit;padding:8px;border:1px solid #9aa3ad;border-radius:6px;width:100%;box-sizing:border-box;margin:4px 0 8px}
+  #msg{color:#a33a2a} .empty{color:#5d6675} .bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .tag{font-size:12px;font-weight:600;background:#fdf0d5;color:#7a5410;border-radius:9px;padding:1px 7px}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><h1>Moderate posts</h1><button id="out" hidden>Sign out</button></div>
+  <p class="meta">Approve or decline comments and photos before they appear in the app, and handle reports. Follow the <a href="rules.html" target="_blank">community rules</a>.</p>
+  <form id="login" class="card" hidden>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="ok">Sign in</button>
+  </form>
+  <div id="msg" role="status"></div>
+  <div id="app" hidden>
+    <h2>Waiting for review <span id="npend" class="tag"></span></h2><div id="pending"></div>
+    <h2>Reports <span id="nrep" class="tag"></span></h2><div id="reports"></div>
+    <h2>Recently approved</h2><div id="approved"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  const C = window.WT_CONFIG || {}, U = (C.supabaseUrl || '').replace(/\/$/, ''), K = C.supabaseKey || '';
+  const $ = id => document.getElementById(id), msg = t => { $('msg').textContent = t || ''; };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+  if (!U || !K) { msg('Comments are not set up yet: add supabaseUrl and supabaseKey to config.js.'); return; }
+  let tok = sessionStorage.getItem('wt-mod-token');
+  const H = x => Object.assign({apikey: K, Authorization: 'Bearer ' + tok}, x || {});
+  const enc = p => p.split('/').map(encodeURIComponent).join('/');
+  async function api(path, opt) {
+    const r = await fetch(U + path, Object.assign({headers: H()}, opt));
+    if (r.status === 401) { signOut(); throw new Error('Signed out: please sign in again.'); }
+    if (!r.ok) throw new Error(r.status + ': ' + (await r.text()).slice(0, 200));
+    const t = r.headers.get('content-type') || '';
+    return t.includes('json') ? r.json() : r.status === 204 ? null : r.blob();
+  }
+  function signOut() { sessionStorage.removeItem('wt-mod-token'); tok = null; $('app').hidden = true; $('out').hidden = true; $('login').hidden = false; }
+  $('out').onclick = signOut;
+  $('login').onsubmit = async e => {
+    e.preventDefault(); msg('Signing in…');
+    const f = e.target;
+    const r = await fetch(U + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: K, 'Content-Type': 'application/json'},
+      body: JSON.stringify({email: f.email.value, password: f.password.value})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.access_token) { msg('Sign-in failed. Check the email and password.'); return; }
+    tok = j.access_token; sessionStorage.setItem('wt-mod-token', tok); f.password.value = ''; start();
+  };
+  const signed = async p => { try { const j = await api('/storage/v1/object/sign/pending/' + enc(p), {method: 'POST', headers: H({'Content-Type': 'application/json'}), body: JSON.stringify({expiresIn: 3600})}); return U + '/storage/v1' + j.signedURL; } catch (e) { return ''; } };
+  const pub = p => U + '/storage/v1/object/public/photos/' + enc(p);
+  const when = t => new Date(t).toLocaleString();
+  const springLink = p => '<a href="./#spring-' + (p.spring_i ?? '') + '" target="_blank">' + esc(p.spring_name || p.spring_key) + '</a>';
+  const setStatus = (id, status) => api('/rest/v1/posts?id=eq.' + id, {method: 'PATCH', headers: H({'Content-Type': 'application/json', Prefer: 'return=minimal'}), body: JSON.stringify({status, reviewed_at: new Date().toISOString()})});
+  const delObj = (bucket, p) => api('/storage/v1/object/' + bucket + '/' + enc(p), {method: 'DELETE'}).catch(() => {});
+
+  async function approve(p) {
+    if (p.photo) {
+      const blob = await api('/storage/v1/object/authenticated/pending/' + enc(p.photo));
+      await api('/storage/v1/object/photos/' + enc(p.photo), {method: 'POST', headers: H({'Content-Type': 'image/jpeg', 'x-upsert': 'false'}), body: blob});
+      await delObj('pending', p.photo);
+    }
+    await setStatus(p.id, 'approved');
+  }
+  async function decline(p) { if (p.photo) await delObj('pending', p.photo); await setStatus(p.id, 'rejected'); }
+  async function takeDown(p) { if (p.photo) await delObj('photos', p.photo); await setStatus(p.id, 'hidden'); }
+
+  function card(p, img, buttons) {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = '<div class="meta">' + springLink(p) + ' · ' + when(p.created_at) + ' · by <b>' + esc(p.name) + '</b></div>' +
+      (p.body ? '<div class="body">' + esc(p.body) + '</div>' : '') + (img ? '<a href="' + esc(img) + '" target="_blank"><img src="' + esc(img) + '" alt=""></a>' : '') +
+      '<div class="btns"></div>';
+    buttons.forEach(([label, cls, fn]) => {
+      const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
+      b.onclick = async () => { d.querySelectorAll('button').forEach(x => x.disabled = true); try { await fn(); d.remove(); refreshCounts(); } catch (e) { msg(e.message); d.querySelectorAll('button').forEach(x => x.disabled = false); } };
+      d.querySelector('.btns').appendChild(b);
+    });
+    return d;
+  }
+  function refreshCounts() {
+    $('npend').textContent = $('pending').querySelectorAll('.card').length || '';
+    $('nrep').textContent = $('reports').querySelectorAll('.card').length || '';
+    ['pending', 'reports', 'approved'].forEach(id => { if (!$(id).querySelector('.card')) $(id).innerHTML = '<p class="empty">Nothing here.</p>'; });
+  }
+  async function start() {
+    $('login').hidden = true; $('out').hidden = false; $('app').hidden = false; msg('Loading…');
+    try {
+      const sel = 'select=id,created_at,spring_key,spring_name,spring_i,name,body,photo,poster,status';
+      const [pend, reps, appr] = await Promise.all([
+        api('/rest/v1/posts?' + sel + '&status=eq.pending&order=created_at.asc&limit=200'),
+        api('/rest/v1/reports?select=id,created_at,reason,post:posts(id,created_at,spring_key,spring_name,spring_i,name,body,photo,poster,status)&order=created_at.desc&limit=200'),
+        api('/rest/v1/posts?' + sel + '&status=eq.approved&order=reviewed_at.desc&limit=30')]);
+      ['pending', 'reports', 'approved'].forEach(id => $(id).innerHTML = '');
+      for (const p of pend) $('pending').appendChild(card(p, p.photo ? await signed(p.photo) : '', [['Approve', 'ok', () => approve(p)], ['Decline', 'no', () => decline(p)]]));
+      const delRep = r => api('/rest/v1/reports?id=eq.' + r.id, {method: 'DELETE'});
+      for (const r of reps) {
+        if (!r.post) continue;
+        const c = card(r.post, r.post.photo && r.post.status === 'approved' ? pub(r.post.photo) : '', [
+          ['Remove post', 'no', async () => { await takeDown(r.post); await delRep(r); }],
+          ['Keep post', '', () => delRep(r)]]);
+        c.querySelector('.meta').insertAdjacentHTML('afterbegin', '<span class="tag">Reported ' + when(r.created_at) + (r.reason ? ': ' + esc(r.reason) : '') + '</span><br>');
+        $('reports').appendChild(c);
+      }
+      for (const p of appr) $('approved').appendChild(card(p, p.photo ? pub(p.photo) : '', [['Remove', 'no', () => takeDown(p)]]));
+      refreshCounts(); msg('');
+    } catch (e) { msg(e.message); }
+  }
+  if (tok) start(); else $('login').hidden = false;
+})();
+</script>
+</body>
+</html>

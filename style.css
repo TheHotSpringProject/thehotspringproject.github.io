@@ -425,3 +425,27 @@ aside{width:340px;flex:none;background:#fff;border-left:1px solid var(--line);di
 #detail .acc{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:600}
 #detail .acc.pub{background:#e3f0da;color:#2f5a1e}#detail .acc.res{background:#fdf0d5;color:#7a5410}#detail .acc.no{background:#eee;color:#555}
 #detail .accnote{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+/* Comments and photos from visitors */
+#detail .community{margin:10px 0 4px}
+#detail .cform{background:#fff;border:1px solid #d6d2c4;border-radius:10px;padding:10px 12px;margin:8px 0}
+#detail .cform label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:6px 0}
+#detail .cform input:not([type=checkbox]),#detail .cform textarea{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-weight:400;font-size:14px;padding:7px;border:1px solid #9aa3ad;border-radius:6px;background:#fff;color:#1d2430}
+#detail .cform .cagree{font-weight:400;display:flex;gap:7px;align-items:flex-start}
+#detail .cform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#detail .cnote,#detail .ccommons{font-size:12px;color:var(--muted);margin:6px 0}
+#detail .cbtns{display:flex;gap:8px;margin-top:6px}
+#detail .cmsg{font-size:13px;color:#a33a2a;margin-top:4px}
+#detail .cdone{background:#e5f2e1;color:#2f5f24;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0}
+#detail .ctitle{font-size:14px;color:var(--navy);margin:14px 0 6px}
+#detail .clist{list-style:none;margin:0;padding:0}
+#detail .cpost{border-top:1px solid #e1ddd0;padding:8px 0}
+#detail .cph{display:flex;align-items:baseline;gap:6px;font-size:13px}
+#detail .cdate{color:var(--muted);font-size:12px}
+#detail .cmore{margin-left:auto;border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+#detail .cbody{font-size:14px;margin:3px 0;overflow-wrap:anywhere}
+#detail .cimg img{max-width:100%;max-height:260px;border-radius:8px;display:block;margin:4px 0}
+#detail .cmenu{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+#detail .cmenu button,#detail .crepf button{font:inherit;font-size:12.5px;padding:4px 9px;border:1px solid #9aa3ad;border-radius:6px;background:#fff;cursor:pointer}
+#detail .crepf{margin:4px 0}#detail .crepf input{font:inherit;font-size:13px;padding:5px;border:1px solid #9aa3ad;border-radius:6px;width:100%;box-sizing:border-box;margin:3px 0}
+#about .statsopt{display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:600}

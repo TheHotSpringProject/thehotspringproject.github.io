@@ -90,7 +90,7 @@
     steps = STEPS.filter(s => !s.el || s.el === '#map' || visible(document.querySelector(s.el)));
     prevFocus = document.activeElement; build(); go(0);
   }
-  window.startTour = start;
+  window.startTour = () => { window.wtTrack && window.wtTrack('do/tour', 'Took the tour'); start(); };
   // First launch: wait for the map and springs, and skip for links straight to a spring and for automated browsers
   let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (e) { seen = true; }
   if (!seen && !navigator.webdriver && !/^#spring-/.test(location.hash) && !/[?&](noguide|debug)\b/.test(location.search)) {
