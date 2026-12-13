@@ -4,7 +4,7 @@ window.WT_CONFIG = {
   googleMapsKey: 'AIzaSyDx0QYZBzTw0MsIgpZAxV2AgiONZHruccQ',
   // Comments and photos from visitors: Supabase project URL and its public "anon" key (safe to publish; the
   // database rules in supabase/setup.sql decide what it can do). Leave empty to turn the feature off.
-  supabaseUrl: '',
+  supabaseUrl: 'https://djsekfkaadolqhypgzqk.supabase.co',
   supabaseKey: '',
   // Usage counts: GoatCounter site code (the part before .goatcounter.com). Leave empty to turn off.
   goatcounter: ''
