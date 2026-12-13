@@ -9,7 +9,8 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
-  const H = extra => Object.assign({apikey: KEY, Authorization: 'Bearer ' + KEY}, extra || {});
+  // legacy anon keys are JWTs and go in both headers; new publishable keys (sb_publishable_…) only in apikey
+  const H = extra => Object.assign({apikey: KEY}, /^eyJ/.test(KEY) ? {Authorization: 'Bearer ' + KEY} : {}, extra || {});
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
   let me = store.get('wt-poster', null);
   if (!me) { me = uuid().replace(/-/g, '').slice(0, 24); store.set('wt-poster', me); }
