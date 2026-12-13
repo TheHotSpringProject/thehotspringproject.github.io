@@ -39,7 +39,8 @@ for n, (i, la, lo) in enumerate(want):
         print('failed', i, e); continue
     rows = []
     for f in j.get('features', []):
-        a = f['attributes']
+        a = {k.split('.')[-1].upper(): v for k, v in (f.get('attributes') or {}).items()}   # field names can come back qualified
+        if n < 3: print('fields:', sorted(a)[:30])
         try: d = round(km(la, lo, float(a['LATITUDE']), float(a['LONGITUDE'])) * 1000)
         except Exception: d = None
         season = ' to '.join(x for x in (a.get('OPEN_SEASON_START'), a.get('OPEN_SEASON_END')) if x)
@@ -49,6 +50,7 @@ for n, (i, la, lo) in enumerate(want):
     seen, keep = set(), []
     for r in sorted(rows, key=lambda r: (r[1] is None, r[1] or 0)):
         if r[0] not in seen: seen.add(r[0]); keep.append(r)
+    keep = [r for r in keep if r[0]]
     if keep: out[str(i)] = keep[:4]
     if n % 50 == 0: print(f'{n}/{len(want)} with records: {len(out)}')
     time.sleep(0.3)
