@@ -7,5 +7,5 @@ window.WT_CONFIG = {
   supabaseUrl: 'https://djsekfkaadolqhypgzqk.supabase.co',
   supabaseKey: 'sb_publishable_P7ugyQ0vuCOWPAuDJXVqEw_LQPtdV5V',
   // Usage counts: GoatCounter site code (the part before .goatcounter.com). Leave empty to turn off.
-  goatcounter: ''
+  goatcounter: 'thehotspringproject'
 };
