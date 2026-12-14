@@ -12,11 +12,11 @@
 
 definitions:
   setup: &setup
-    - name: Install packages and sync Capacitor
-      script: |
-        cd ios-app
-        npm ci
-        npx cap sync ios
+    name: Install packages and sync Capacitor
+    script: |
+      cd ios-app
+      npm ci
+      npx cap sync ios
 
 workflows:
   ios-simulator:
