@@ -5,7 +5,7 @@
   const KEY = 'wt-guide-done-v1';
   const phone = () => window.innerWidth <= 760;
   const STEPS = [
-    {t: 'Welcome to The Hot Spring Project', b: 'Over 6,000 hot springs across North America. Here is a 30-second tour of what you can do. You can see it again anytime from About.'},
+    {t: 'Welcome to The Hot Spring Project', b: 'Over 11,000 hot springs around the world. Here is a 30-second tour of what you can do. You can see it again anytime from About.'},
     {el: '#legend', t: 'Colors show temperature', b: 'Each dot is a spring, from blue (cool) to deep red (near boiling). A house marks a known commercial soak; the hot-spring symbol marks a known wild soak.'},
     {el: '#map', t: 'Tap a spring for details', b: 'Tap any spring to see its photo, soaking estimate and temperature. Swipe the details left or right to step through nearby springs.', pad: -40},
     {el: '#map', t: 'Long press to explore', b: 'Press and hold anywhere on the map to jump to the nearest spring, then swipe to explore the area around it.', pad: -40, desktop: 'Right-click anywhere on the map to jump to the nearest spring, then use the arrows to explore the area.'},

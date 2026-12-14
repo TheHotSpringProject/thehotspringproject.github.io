@@ -1,6 +1,6 @@
 Not a government app: The Hot Spring Project is an independent app. It is not affiliated with, endorsed by, or acting for NOAA, the U.S. Geological Survey (USGS), the EPA, the National Park Service, Natural Resources Canada, Parks Canada, or any federal, state, provincial, territorial, or tribal agency. It uses publicly released government data; the official sources are linked at the end of this description and on the app's About page.
 
-Find a hot spring for your next soak, road trip, or geology outing. The Hot Spring Project maps about 6,000 thermal springs across North America, from Alaska and the Yukon to New Mexico, each colored by water temperature on a smooth scale from cool blue to near-boiling red.
+Find a hot spring for your next soak, road trip, or geology outing. The Hot Spring Project maps over 11,000 hot springs: about 6,000 across North America, from Alaska and the Yukon to New Mexico, and about 5,000 more around the world, from Iceland to Japan and New Zealand. Each is colored by water temperature on a smooth scale from cool blue to near-boiling red.
 
 FIND A PLACE TO SOAK
 • Known soaking spots stand out: a house icon for commercial ones (resorts, pools, bathhouses) and a hot-spring icon for wild ones
@@ -9,6 +9,7 @@ FIND A PLACE TO SOAK
 EVERYTHING ABOUT A SPRING
 • Tap any spring for its temperature, newer readings where available, location, land manager, description, and photos
 • One tap opens directions
+• Read comments and photos from other visitors, and share your own (every post is checked before it appears)
 
 SORT AND FILTER EVERY SPRING
 • Search by name, or filter by state, land ownership, and soaking estimate
@@ -48,6 +49,9 @@ https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-na
 • Other state survey records: state geological surveys via the National Geothermal Data System (AASG-GDS)
 https://doi.org/10.5281/zenodo.8125526
 
+• Springs outside the US and Canada: OpenStreetMap contributors (ODbL) and Wikidata
+https://www.openstreetmap.org/copyright
+
 Descriptions and photos come from Wikipedia, Wikimedia Commons, and Google Maps contributors and are credited in the app. Dark map, satellite imagery and labels: Esri (imagery: Maxar, Earthstar Geographics).
 
-No ads. No account. The app collects no personal data.
+No ads. No account needed. Anonymous usage counts can be turned off in About.

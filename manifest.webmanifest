@@ -1,7 +1,7 @@
 {
   "name": "The Hot Spring Project",
   "short_name": "Hot Springs",
-  "description": "Map of hot springs across North America, from NOAA's Thermal Springs List, state and territorial geological surveys, USGS and Natural Resources Canada, with soaking spots, photos and offline access.",
+  "description": "Map of over 11,000 hot springs around the world, from NOAA's Thermal Springs List, state and territorial geological surveys, USGS and Natural Resources Canada, with soaking spots, photos and offline access.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -203,9 +203,9 @@
     Object.entries(picked).forEach(([i, fs]) => { if (!fs.length && MEDIA[i] && !(sub.s || {})[i]) MEDIA[i] = [MEDIA[i][0], '']; });   // a photo shared later still shows
   });
   const recReady = fetch('data/recreation.json?v=8').then(r => r.ok ? r.json() : {}).then(j => { REC = j.r || {}; }).catch(() => {});
-  // Worldwide springs (OpenStreetMap + Wikidata): preview only, with ?world in the address
-  const WORLD = new URLSearchParams(location.search).has('world');
-  // Grouping crowded springs into numbered bubbles: preview only for now (?world or ?group)
+  // Worldwide springs (OpenStreetMap + Wikidata): on by default; ?noworld shows only the US and Canada
+  const WORLD = !new URLSearchParams(location.search).has('noworld');
+  // Crowded springs are grouped into numbered bubbles whenever the worldwide springs are shown (much faster); ?nogroup turns it off
   const GROUP = (WORLD || new URLSearchParams(location.search).has('group')) && !new URLSearchParams(location.search).has('nogroup') && !!L.markerClusterGroup;
   let cluster = null;
   const worldReady = WORLD ? fetch('data/springs-world.json?v=2').then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
@@ -266,7 +266,7 @@
     }
     S.forEach(d => { if (d.f != null) d.cls = clsOf(d.f); });   // class follows the reading; springs listed only as boiling/hot/warm keep that label
     S.forEach(d => { d.rec = d.world ? d.wrec : REC[recKey(d)] || null; });
-    const sub = document.querySelector('header .sub'); if (sub) sub.textContent = world ? S.length.toLocaleString() + ' springs worldwide (preview) · data: NOAA, state and territorial geological surveys, USGS, Natural Resources Canada, OpenStreetMap contributors and Wikidata' : S.length.toLocaleString() + ' springs across North America · data: NOAA Thermal Springs List (1980), state and territorial geological surveys, USGS and Natural Resources Canada';
+    const sub = document.querySelector('header .sub'); if (sub) sub.textContent = world ? S.length.toLocaleString() + ' springs worldwide · data: NOAA, state and territorial geological surveys, USGS, Natural Resources Canada, OpenStreetMap contributors and Wikidata' : S.length.toLocaleString() + ' springs across North America · data: NOAA Thermal Springs List (1980), state and territorial geological surveys, USGS and Natural Resources Canada';
     S.forEach(d => { d.noaaNoTemp = !d.added && !!d.ss && d.ss[4] === 1; });   // NOAA listed no reading, so the state survey's is shown
     // markers (hotter drawn on top)
     S.forEach(d => { d.known = !!(d.rec && (d.rec[0] === 'D' || d.rec[0] === 'W')); });
@@ -297,7 +297,7 @@
     });
     if (world) {
       const li = document.createElement('li');
-      li.innerHTML = '<b>Springs outside the US and Canada (preview):</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the Open Database License, and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Regions from GeoNames (CC BY 4.0). Soaking estimates for these come from map tags and names only.';
+      li.innerHTML = '<b>Springs outside the US and Canada:</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, available under the Open Database License, and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0). Regions from GeoNames (CC BY 4.0). Soaking estimates for these come from map tags and names only.';
       const ul = document.querySelector('dialog#about ul'); if (ul) ul.appendChild(li);
     }
     if (world) { const o = document.createElement('option'); o.value = 'world'; o.textContent = 'Outside the US and Canada'; srcSel.insertBefore(o, srcSel.querySelector('option[value="ss"]')); }
@@ -560,7 +560,7 @@
     if (!q) return;
     $('dsub').textContent = 'Looking up ' + q + '…';
     try {
-      const cc = WORLD ? '' : '&countrycodes=us,ca';
+      const cc = WORLD ? '' : '&countrycodes=us,ca';   // the place finder searches worldwide when the worldwide springs are on
       const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=0' + cc + '&q=' + encodeURIComponent(q), {headers: {'Accept-Language': 'en'}});
       const j = await r.json();
       if (!j.length) { $('dsub').textContent = 'No place found for “' + q + '”. Try a town name or a full address.'; return; }

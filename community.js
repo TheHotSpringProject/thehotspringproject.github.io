@@ -65,7 +65,7 @@
 
   // Called by app.js when a spring card opens. bar = icon button row; commonsBox = the Wikimedia Commons instructions (or null).
   function mount(bar, d, commonsBox) {
-    if (!on || d.world) return false;
+    if (!on) return false;
     const sec = document.createElement('section'); sec.className = 'community';
     sec.innerHTML = formHtml({commons: !!commonsBox}) + '<div class="cdone" hidden></div><h3 class="ctitle" hidden>From visitors</h3><ul class="clist"></ul>';
     (commonsBox || bar).after(sec);
