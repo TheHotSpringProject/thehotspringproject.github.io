@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.thehotspringproject.app",
+  "appName": "Hot Springs",
+  "webDir": "www",
+  "server": {
+    "url": "https://thehotspringproject.github.io/",
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "limitsNavigationsToAppBoundDomains": true,
+    "contentInset": "never",
+    "backgroundColor": "#f8f6f0"
+  }
+}
