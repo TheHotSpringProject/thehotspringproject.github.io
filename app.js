@@ -876,10 +876,22 @@
     } else box.innerHTML = h || '';
     if (!h) box.remove();
     const gal = box.querySelector('.gal');
-    if (gal) gal.addEventListener('scroll', () => {
-      const k = Math.round(gal.scrollLeft / gal.clientWidth);
-      box.querySelectorAll('.galdots span').forEach((sp, n) => sp.classList.toggle('on', n === k));
-    }, {passive: true});
+    if (gal) {
+      // arrows for mouse users (shown on hover); touch users swipe
+      const wrap = document.createElement('div'); wrap.className = 'galwrap'; gal.before(wrap); wrap.appendChild(gal);
+      const n = gal.children.length, dots = [...box.querySelectorAll('.galdots span')];
+      const arrow = (cls, label, dir) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'galarr ' + cls; b.setAttribute('aria-label', label); b.title = label;
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + (dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        b.onclick = e => { e.stopPropagation(); go(cur() + dir); }; wrap.appendChild(b); return b;
+      };
+      const cur = () => Math.round(gal.scrollLeft / gal.clientWidth);
+      const go = k => gal.scrollTo({left: Math.max(0, Math.min(n - 1, k)) * gal.clientWidth, behavior: 'smooth'});
+      const prev = arrow('gprev', 'Previous photo', -1), next = arrow('gnext', 'Next photo', 1);
+      const sync = () => { const k = cur(); dots.forEach((sp, i) => sp.classList.toggle('on', i === k)); prev.hidden = k <= 0; next.hidden = k >= n - 1; };
+      dots.forEach((sp, i) => { sp.onclick = () => go(i); });
+      gal.addEventListener('scroll', sync, {passive: true}); sync();
+    }
   }
 
   // ---------- Google Maps place photo (Places API, shown live; nothing is stored) ----------
