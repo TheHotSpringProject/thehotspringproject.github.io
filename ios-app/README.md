@@ -9,9 +9,10 @@ A Capacitor app that opens the live site (https://thehotspringproject.github.io/
 
 ## Building
 
-There's no need for a Mac: `.github/workflows/ios.yml` builds on GitHub's Macs.
+There's no need for a Mac: Codemagic builds it from `codemagic.yaml` at the repo root (free plan: 500 Mac minutes a month).
 
-- Every push touching `ios-app/` builds for the iPhone Simulator and attaches `HotSprings-simulator.zip` to the run.
-- To send a build to TestFlight: Actions → iOS app → Run workflow → tick "Upload to TestFlight". This needs the four secrets listed at the top of the workflow, and the app record created in App Store Connect with the bundle ID above.
+- **iOS simulator build** runs on every push to main that changes `ios-app/`. Download `HotSprings-simulator.zip` from the build page.
+- **iOS TestFlight upload**: start it by hand in Codemagic. It needs an App Store Connect API key (Admin role) added in Codemagic under Team settings > Integrations > Developer Portal with the name `HotSpringsASC`, and the app created in App Store Connect with the bundle ID above. Codemagic creates the signing certificate and profile, and the build number counts up from the last upload.
+- `.github/workflows/ios.yml` does the same on GitHub's Macs, but only runs by hand, since GitHub hasn't been assigning Mac runners to this account.
 
 On a Mac with Xcode, `npm ci && npx cap sync ios && npx cap open ios` opens the project. The Capacitor CLI needs Node 24 or later.

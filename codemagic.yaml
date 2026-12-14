@@ -1,0 +1,91 @@
+# Codemagic builds for the iOS app in ios-app/ (Capacitor wrapper around the live site).
+# Free personal plan: 500 macOS M2 minutes a month; one build here takes a few minutes.
+#
+# ios-simulator   Runs on every push to main that changes ios-app/ (the hourly data commits
+#                 don't trigger it). Unsigned build; download HotSprings-simulator.zip from the build.
+# ios-testflight  Start it by hand in Codemagic ("Start new build"). Signs, archives and uploads
+#                 to TestFlight. Needs, in Codemagic:
+#                 1. Team settings > Integrations > Developer Portal: an App Store Connect API key
+#                    (Admin role) saved under the name  HotSpringsASC
+#                 2. The app created in App Store Connect with bundle ID io.github.thehotspringproject.app
+#                 Codemagic makes the distribution certificate and profile itself (fetch: true below).
+
+definitions:
+  setup: &setup
+    - name: Install packages and sync Capacitor
+      script: |
+        cd ios-app
+        npm ci
+        npx cap sync ios
+
+workflows:
+  ios-simulator:
+    name: iOS simulator build
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 24
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'ios-app/'
+          - 'codemagic.yaml'
+    scripts:
+      - *setup
+      - name: Build for iPhone Simulator
+        script: |
+          cd ios-app
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Debug-iphonesimulator
+          ditto -c -k --keepParent App.app "$CM_BUILD_DIR/HotSprings-simulator.zip"
+    artifacts:
+      - HotSprings-simulator.zip
+
+  ios-testflight:
+    name: iOS TestFlight upload
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: HotSpringsASC
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: io.github.thehotspringproject.app
+    scripts:
+      - *setup
+      - name: Apply signing profiles
+        script: xcode-project use-profiles --project ios-app/ios/App/App.xcodeproj
+      - name: Set build number
+        script: |
+          APP_ID=$(app-store-connect apps list --bundle-id-identifier io.github.thehotspringproject.app --strict-match-identifier --json | python3 -c 'import json,sys; a=json.load(sys.stdin); print(a[0]["id"] if a else "")')
+          if [ -z "$APP_ID" ]; then echo "No app with bundle ID io.github.thehotspringproject.app in App Store Connect yet. Create it there first."; exit 1; fi
+          LATEST=$(app-store-connect get-latest-build-number "$APP_ID" 2>/dev/null || echo 0)
+          case "$LATEST" in ''|*[!0-9]*) LATEST=0;; esac
+          N=$((LATEST + 1))
+          echo "App $APP_ID, build number $N"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $N;/" ios-app/ios/App/App.xcodeproj/project.pbxproj
+      - name: Build the .ipa
+        script: |
+          xcode-project build-ipa \
+            --project ios-app/ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-flags "-destination 'generic/platform=iOS'"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

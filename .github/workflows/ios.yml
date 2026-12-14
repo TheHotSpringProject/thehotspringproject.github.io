@@ -1,7 +1,7 @@
 name: iOS app
 
 # Builds the iOS app (ios-app/, a Capacitor wrapper around the live site) on a GitHub-hosted Mac.
-# - Every push that touches ios-app/ (or a manual run) builds for the iPhone Simulator, unsigned,
+# - A manual run builds for the iPhone Simulator, unsigned,
 #   and attaches the zipped Hot Springs.app to the run.
 # - A manual run with "Upload to TestFlight" ticked signs, archives and uploads to App Store Connect.
 #   It needs these repository secrets (Settings > Secrets and variables > Actions):
@@ -11,10 +11,9 @@ name: iOS app
 #     ASC_KEY_P8         Contents of the downloaded AuthKey_XXXX.p8 file (the key needs the Admin role
 #                        so Xcode can create the signing certificate and profile)
 
+# Manual only: GitHub didn't assign macOS runners to this account (Dec 2026), so routine
+# builds run on Codemagic instead (codemagic.yaml at the repo root).
 on:
-  push:
-    branches: [main]
-    paths: ['ios-app/**', '.github/workflows/ios.yml']
   workflow_dispatch:
     inputs:
       testflight:
