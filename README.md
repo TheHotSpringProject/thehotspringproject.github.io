@@ -1,10 +1,10 @@
 # The Hot Spring Project
 
-A map of hot springs across North America (the United States and Canada).
+A map of 11,048 hot springs around the world: about 6,090 in the United States and Canada and about 4,960 in other countries.
 
 Live at https://thehotspringproject.github.io/
 
-An interactive map of US springs: the 1,661 thermal springs of NOAA's 1980 list (the data behind NOAA's retired NGDC hot springs viewer), thousands more from state geological surveys, the Nevada and New Mexico geological surveys and the Water Quality Portal, and an optional layer of about 33,000 named springs from USGS place names.
+An interactive map of springs. In the United States: the 1,661 thermal springs of NOAA's 1980 list (the data behind NOAA's retired NGDC hot springs viewer), thousands more from state geological surveys, the Nevada and New Mexico geological surveys and the Water Quality Portal, and an optional layer of about 33,000 named springs from USGS place names. In Canada: about 90 springs from the Yukon Geological Survey, Natural Resources Canada's place names and OpenStreetMap. Elsewhere: about 4,960 hot springs from OpenStreetMap and Wikidata.
 
 ## Features
 
