@@ -1,1 +1,3 @@
 node_modules/
+# made by `cap sync`; a dangling link here breaks the GitHub Pages deploy
+ios/App/CapApp-SPM/symlinks/
