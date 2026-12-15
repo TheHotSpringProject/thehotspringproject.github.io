@@ -1,0 +1,43 @@
+=== SUBTITLE (max 30) ===
+Hot springs map & soak finder
+
+=== PROMOTIONAL TEXT (max 170) ===
+Over 11,000 hot springs on one map, colored by temperature. Find wild and commercial soaks, check access and land, and save areas to use offline where there's no signal.
+
+=== KEYWORDS (max 100, comma-separated, no spaces) ===
+soak,soaking,thermal,geothermal,onsen,natural pool,camping,hiking,offline,topo,road trip,wild,spa
+
+=== DESCRIPTION (max 4000) ===
+Find a hot spring for your next soak, road trip or geology outing. The Hot Spring Project maps over 11,000 hot springs: about 6,000 across North America, from Alaska and the Yukon to New Mexico, and about 5,000 more around the world, from Iceland to Japan and New Zealand. Each spring is colored by water temperature, from cool blue to near-boiling red.
+
+FIND A PLACE TO SOAK
+• Known soaking spots stand out: a house icon for commercial ones (resorts, pools, bathhouses) and a hot-spring icon for wild ones
+• Filter to commercial spots, wild spots, or both
+• Discover springs near you through their photos
+
+EVERYTHING ABOUT A SPRING
+• Tap any spring for its temperature, newer readings where available, location, land manager, road access, description and photos
+• One tap opens directions
+• Read comments and photos from other visitors, and share your own (every post is checked before it appears)
+
+SORT AND FILTER EVERY SPRING
+• Search by name, or filter by state, land ownership, access and soaking estimate
+• Set a minimum temperature anywhere from 80°F to 212°F
+• Sort hottest, coolest or nearest to you (your location stays on your device)
+• Expand the results into a full table
+
+MAPS FOR EVERY TRIP
+• Dark map, light USGS topo map or satellite imagery
+• Save map areas to use offline in the backcountry, down to trail-level detail
+• Turn on about 33,000 more named springs from USGS place names
+• Save springs and mark the ones you've visited
+• °F or °C
+
+The soaking and access estimates are the app's own judgement from public information. Always check access, safety and current rules before you go: many springs are on private land, some are closed, and some are hot enough to scald.
+
+DATA SOURCES
+Spring locations and temperatures come from NOAA's Thermal Springs List for the United States (1980), the Water Quality Portal (USGS, EPA and partner agencies), state geological surveys (including Nevada and New Mexico), the Yukon Geological Survey, Natural Resources Canada place names, USGS place names (GNIS), OpenStreetMap contributors and Wikidata. Land ownership: USGS Protected Areas Database (PAD-US). Maps: USGS The National Map and Esri (imagery: Maxar, Earthstar Geographics). Descriptions and photos come from Wikipedia, Wikimedia Commons and Google Maps contributors, and are credited in the app. Full source links are on the app's About page.
+
+The Hot Spring Project is an independent app. It is not affiliated with, endorsed by, or acting for NOAA, USGS, the EPA, the National Park Service, Natural Resources Canada or any government agency.
+
+No ads. No account needed. Anonymous usage counts can be turned off in About.
