@@ -1,0 +1,34 @@
+Hello, and thank you for reviewing The Hot Spring Project.
+
+1. SCREEN RECORDING
+Attached: a recording on a physical iPhone running the latest iOS. It starts at launch and shows the map, a spring's details, Discover, filters and results, saving and marking springs visited, saving a map area for offline use, posting a comment, and the content reporting and blocking tools (⋯ > Report this post, and ⋯ > Hide posts from [name]).
+
+2. PURPOSE AND AUDIENCE
+The Hot Spring Project is a map of over 11,000 hot springs (about 6,000 in North America, 5,000 elsewhere). It is for travelers, hikers, campers and anyone looking for a natural or commercial place to soak. Information about hot springs is scattered across old government lists, scientific databases and forums, and many springs are on private or closed land. The app brings it together in one place: each spring shows its water temperature, whether it is a known soaking spot, who manages the land, road access, photos and visitor comments. Map areas can be saved for offline use, because many springs are in places with no cell signal.
+
+3. HOW TO USE IT
+No account, login or sample files are needed. Open the app and allow location if you want springs sorted by distance (optional).
+- Tap any colored dot or numbered cluster on the map to open a spring's details.
+- Discover (top of the map): browse springs by photo; tap "Near me" for the closest ones.
+- Filter and Results (right side): filter by temperature, soaking type, land and access; the list sorts hottest, coolest or nearest.
+- In a spring's details: Save, Visited, Directions (opens Google Maps), Comment and Add photo.
+- Offline: tap the download button under the locate button, then Save. That map area, its springs and details then work with no connection.
+- User posts: posting needs only a display name. Every comment and photo is held until a moderator approves it, and anything objectionable is not published. On any approved post, ⋯ > Report this post sends a report to the moderator, and ⋯ > Hide posts from [name] blocks that person's posts for the user. Reports are reviewed within 24 hours. Contact: thehotspringproject@gmail.com, https://thehotspringproject.github.io/support.html
+
+4. EXTERNAL SERVICES
+- Map tiles: USGS The National Map, and Esri (satellite imagery)
+- Comments and photos: Supabase (database and file storage)
+- Spring descriptions and photos: Wikipedia and Wikimedia Commons; Google Maps Places API (photos shown live, nothing stored)
+- Directions: opens Google Maps (app or website) with the spring's coordinates
+- Anonymous usage counts: GoatCounter (no personal data; can be turned off in the app's About)
+- Spring data (bundled with the app's website, updated by us): NOAA Thermal Springs List, the Water Quality Portal (USGS, EPA), state geological surveys, Natural Resources Canada, USGS GNIS place names, OpenStreetMap and Wikidata
+There are no accounts, payments or AI services.
+
+5. REGIONAL DIFFERENCES
+None. The app works the same in every region. Coverage is densest in the United States and Canada, but springs worldwide are included. The app is in English.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app is not in a regulated industry. The spring data comes from public-domain U.S. government sources and openly licensed sources (OpenStreetMap under ODbL, Wikidata CC0, Wikipedia and Wikimedia Commons under their stated licenses, credited in the app). Google photos are shown live through the Places API under Google's terms, with attribution. The app does not claim to be affiliated with any government agency.
+
+7. IN-APP PURCHASES
+None. The app is free, with no ads and no In-App Purchases.
