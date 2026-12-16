@@ -458,3 +458,7 @@ aside{width:340px;flex:none;background:#fff;border-left:1px solid var(--line);di
 @media (hover:hover) and (pointer:fine){#detail .galwrap:hover .galarr:not([hidden]),#detail .galarr:focus-visible:not([hidden]){display:flex}}
 #detail .galarr[hidden]{display:none!important}
 #detail .galdots span{cursor:pointer}
+
+/* iOS zooms in on any text box under 16px when it's tapped, and the iOS app can't pinch back out.
+   Keep text boxes at 16px on touch screens so that zoom never happens. */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
