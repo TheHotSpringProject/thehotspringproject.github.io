@@ -15,6 +15,8 @@
   let me = store.get('wt-poster', null);
   if (!me) { me = uuid().replace(/-/g, '').slice(0, 24); store.set('wt-poster', me); }
   const hiddenPeople = new Set(store.get('wt-hidden-posters', []));
+  const hiddenNames = store.get('wt-hidden-names', {});   // poster id -> name shown when they were hidden (for About > settings)
+  const saveHidden = () => { store.set('wt-hidden-posters', [...hiddenPeople]); store.set('wt-hidden-names', hiddenNames); };
   const springKey = d => d.lat.toFixed(5) + ',' + d.lon.toFixed(5);
   const photoUrl = p => URL0 + '/storage/v1/object/public/photos/' + p.split('/').map(encodeURIComponent).join('/');
   const when = t => { try { return new Date(t).toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'}); } catch (e) { return ''; } };
@@ -109,7 +111,9 @@
       if (e.target.closest('.cmore')) { const m = li.querySelector('.cmenu'); m.hidden = !m.hidden; return; }
       if (e.target.closest('.crep')) { li.querySelector('.cmenu').hidden = true; li.querySelector('.crepf').hidden = false; return; }
       if (e.target.closest('.chide')) {
-        hiddenPeople.add(li.dataset.poster); store.set('wt-hidden-posters', [...hiddenPeople]);
+        hiddenPeople.add(li.dataset.poster);
+        hiddenNames[li.dataset.poster] = (li.querySelector('.cph b') || {}).textContent || '';
+        saveHidden(); renderSettings();
         list.querySelectorAll('.cpost').forEach(x => { if (hiddenPeople.has(x.dataset.poster)) x.remove(); });
         if (!list.children.length) sec.querySelector('.ctitle').hidden = true;
       }
@@ -134,6 +138,56 @@
     }).catch(() => {});
     return {open};
   }
+
+  // ---------- About > Your comment settings: saved name, hidden people, reset ----------
+  function renderSettings() {
+    const box = document.getElementById('commSettings'); if (!box) return;
+    if (!on) { box.hidden = true; return; }
+    box.hidden = false;
+    const ids = [...hiddenPeople];
+    box.innerHTML =
+      '<h4>Your comment settings</h4>' +
+      '<form class="csname" autocomplete="off"><label for="csName">Your name on new posts</label>' +
+      '<div class="csrow"><input id="csName" name="name" maxlength="40" placeholder="Not set" value="' + esc(store.get('wt-post-name', '')) + '">' +
+      '<button type="submit">Save</button></div><span class="csmsg" role="status"></span></form>' +
+      '<p class="cslabel">People you\'ve hidden</p>' +
+      (ids.length
+        ? '<ul class="cshid">' + ids.map(id => '<li><span>' + (hiddenNames[id] ? esc(hiddenNames[id]) : 'Someone (hidden earlier)') +
+            '</span><button type="button" data-id="' + esc(id) + '">Show again</button></li>').join('') + '</ul>'
+        : '<p class="csnone">No one. Use <b>⋯ → Hide posts from…</b> on a post to hide someone.</p>') +
+      '<button type="button" class="csreset">Reset comment settings</button>' +
+      '<p class="csnote">Your name and hidden people are kept on this device only. Posts you\'ve already sent keep the name they were sent with.</p>';
+    const f = box.querySelector('.csname');
+    f.onsubmit = e => {
+      e.preventDefault();
+      const v = f.name.value.trim().slice(0, 40);
+      if (v) store.set('wt-post-name', v); else try { localStorage.removeItem('wt-post-name'); } catch (e2) {}
+      document.querySelectorAll('.cform input[name=name]').forEach(i => { i.value = v; });
+      f.querySelector('.csmsg').textContent = v ? 'Saved.' : 'Name cleared.';
+    };
+    box.querySelectorAll('.cshid button').forEach(b => b.onclick = () => {
+      hiddenPeople.delete(b.dataset.id); delete hiddenNames[b.dataset.id]; saveHidden(); renderSettings();
+      const m = box.querySelector('.csmsg'); if (m) m.textContent = 'Their posts will show again next time you open a spring.';
+    });
+    box.querySelector('.csreset').onclick = () => {
+      if (!confirmReset(box)) return;
+      try { ['wt-post-name', 'wt-rules-ok', 'wt-hidden-posters', 'wt-hidden-names'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      hiddenPeople.clear(); Object.keys(hiddenNames).forEach(k => delete hiddenNames[k]);
+      document.querySelectorAll('.cform input[name=name]').forEach(i => { i.value = ''; });
+      document.querySelectorAll('.cform input[name=ok]').forEach(i => { i.checked = false; });
+      renderSettings();
+      box.querySelector('.csmsg').textContent = 'Reset. Everyone\'s posts will show again.';
+    };
+  }
+  // two-tap confirm inside the page (no browser dialogs, which some app views block)
+  function confirmReset(box) {
+    const b = box.querySelector('.csreset');
+    if (b.dataset.armed) return true;
+    b.dataset.armed = '1'; b.textContent = 'Tap again to reset';
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Reset comment settings'; } }, 4000);
+    return false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSettings); else renderSettings();
 
   window.wtCommunity = on ? {mount} : null;
 })();

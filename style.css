@@ -462,3 +462,17 @@ aside{width:340px;flex:none;background:#fff;border-left:1px solid var(--line);di
 /* iOS zooms in on any text box under 16px when it's tapped, and the iOS app can't pinch back out.
    Keep text boxes at 16px on touch screens so that zoom never happens. */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}}
+
+/* About > Your comment settings */
+#about .csbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 12px;background:#faf9f4}
+#about .csbox h4{margin:0 0 6px;font-size:14px}
+#about .csname label{font-weight:600;font-size:13px}
+#about .csrow{display:flex;gap:6px;margin:4px 0}
+#about .csrow input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #a9b0b9;border-radius:6px}
+#about .csbox button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #9aa3ad;border-radius:6px;background:#fff;cursor:pointer}
+#about .csmsg{display:block;min-height:1em;font-size:12.5px;color:#2e6b3f}
+#about .cslabel{font-weight:600;font-size:13px;margin:8px 0 4px}
+#about .cshid{list-style:none;margin:0 0 8px;padding:0}
+#about .cshid li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid #e6e2d6}
+#about .csnone,#about .csnote{font-size:12.5px;color:#5d6675;margin:2px 0 8px}
+#about .csreset{color:#9b2c2c}
